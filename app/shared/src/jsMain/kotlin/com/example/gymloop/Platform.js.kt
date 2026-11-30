@@ -12,3 +12,5 @@ class JsPlatform : Platform {
 }
 
 actual fun getPlatform(): Platform = JsPlatform()
+
+actual fun defaultApiBaseUrl(): String = "http://localhost:8080"

@@ -1,49 +1,45 @@
 package com.example.gymloop
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import gymloop.app.shared.generated.resources.Res
-import gymloop.app.shared.generated.resources.compose_multiplatform
+import com.example.gymloop.infrastructure.auth.InMemoryTokenStorage
+import com.example.gymloop.infrastructure.auth.KtorAuthGateway
+import com.example.gymloop.infrastructure.auth.createAuthenticatedHttpClient
+import com.example.gymloop.presentation.auth.AuthScreen
+import com.example.gymloop.presentation.auth.AuthStateHolder
 
 @Composable
 @Preview
-fun App() {
+fun App(baseUrl: String = defaultApiBaseUrl()) {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
+        val scope = rememberCoroutineScope()
+        val tokenStorage = remember { InMemoryTokenStorage() }
+        val httpClient = remember(baseUrl) {
+            createAuthenticatedHttpClient(
+                baseUrl = baseUrl,
+                tokenStorage = tokenStorage,
+            )
+        }
+        val stateHolder = remember(httpClient) {
+            AuthStateHolder(
+                authGateway = KtorAuthGateway(
+                    httpClient = httpClient,
+                    tokenStorage = tokenStorage,
+                ),
+                scope = scope,
+            )
+        }
+
+        DisposableEffect(httpClient) {
+            onDispose {
+                httpClient.close()
             }
         }
+
+        AuthScreen(stateHolder = stateHolder)
     }
 }
