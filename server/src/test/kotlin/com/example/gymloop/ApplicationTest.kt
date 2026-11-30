@@ -1,5 +1,6 @@
 package com.example.gymloop
 
+import com.example.gymloop.infrastructure.database.PostgresTestSupport
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
@@ -9,12 +10,17 @@ import kotlin.test.*
 class ApplicationTest {
 
     @Test
-    fun testRoot() = testApplication {
+    fun testRootAndHealth() = testApplication {
+        PostgresTestSupport.resetDatabase()
         application {
-            module()
+            module(initDatabase = false)
         }
-        val response = client.get("/")
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("Hello, Ktor!", response.bodyAsText())
+        val rootResponse = client.get("/")
+        assertEquals(HttpStatusCode.OK, rootResponse.status)
+        assertEquals("Hello, Ktor!", rootResponse.bodyAsText())
+
+        val healthResponse = client.get("/health")
+        assertEquals(HttpStatusCode.OK, healthResponse.status)
+        assertEquals("OK", healthResponse.bodyAsText())
     }
 }
