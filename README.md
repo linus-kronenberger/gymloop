@@ -6,23 +6,30 @@ Fitness-App auf Basis von **Kotlin Multiplatform (KMP)** und **Compose Multiplat
 
 ### Desktop / Web (Adaptive Ansicht)
 
-#### Anmeldung & Registrierung (JWT-Authentifizierung)
+#### 1. Anmeldung & Registrierung (JWT-Authentifizierung)
 ![Desktop – Anmeldung & Registrierung](./docs/screenshots/01-desktop-auth-login.png)
 
-#### Übungen, Persönliche Rekorde & Volumen-Verlauf (Two-Pane)
+#### 2. Übungen, Persönliche Rekorde & Volumen-Verlauf (Two-Pane)
 ![Desktop – Übungen & Verlauf (Trend: Besser)](./docs/screenshots/02-desktop-exercises-better.png)
 
-#### Protein-Tracking & Tagesziel (Fortschritt 81 %)
-![Desktop – Protein-Tracking (Fortschritt)](./docs/screenshots/03-desktop-protein-progress.png)
+#### 3. Persönlichen Rekord erfassen (Dialog)
+![Desktop – Rekord erfassen](./docs/screenshots/03-desktop-add-record-dialog.png)
 
-#### Protein-Tracking – Tagesziel erreicht (100 %)
-![Desktop – Protein-Tracking (Ziel erreicht)](./docs/screenshots/04-desktop-protein-goal-reached.png)
+#### 4. Protein-Tracking & Tagesfortschritt (81 % des Tagesziels)
+![Desktop – Protein-Tracking (Fortschritt)](./docs/screenshots/04-desktop-protein-progress.png)
+
+#### 5. Tägliches Proteinziel eintragen / anpassen & Ziel erreicht (100 %)
+![Desktop – Proteinziel-Editor & Ziel erreicht](./docs/screenshots/05-desktop-protein-goal-editor.png)
 
 ### Smartphone / Kompakte Ansicht
 
-| Anmeldung | Übungen & Verlauf | Protein-Tracking |
-| :---: | :---: | :---: |
-| <img src="./docs/screenshots/05-mobile-auth.png" alt="Mobile – Anmeldung" width="260" /> | <img src="./docs/screenshots/06-mobile-exercises.png" alt="Mobile – Übungen & Verlauf" width="260" /> | <img src="./docs/screenshots/07-mobile-protein.png" alt="Mobile – Protein-Tracking" width="260" /> |
+| JWT-Anmeldung | Übungsliste & Trends |
+| :---: | :---: |
+| <img src="./docs/screenshots/06-mobile-auth.png" alt="Mobile – Anmeldung" width="300" /> | <img src="./docs/screenshots/07-mobile-exercises-list.png" alt="Mobile – Übungsliste" width="300" /> |
+
+| Übungs-Detail & Verlaufsgraph | Protein-Tracking & Tagesziel |
+| :---: | :---: |
+| <img src="./docs/screenshots/08-mobile-exercises-detail.png" alt="Mobile – Übungsdetail & Verlauf" width="300" /> | <img src="./docs/screenshots/09-mobile-protein-tracker.png" alt="Mobile – Protein-Tracking (Ziel erreicht)" width="300" /> |
 
 ---
 
