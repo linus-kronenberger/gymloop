@@ -4,31 +4,25 @@ Fitness-App auf Basis von **Kotlin Multiplatform (KMP)** und **Compose Multiplat
 
 ## App-Vorschau (Screenshots)
 
-### Desktop / Web (Adaptive Two-Pane-Ansicht)
+### Desktop / Web (Adaptive Ansicht)
 
-#### Trend: Besser (Bankdrücken)
-![Desktop – Bankdrücken (Trend: Besser)](./docs/screenshots/01-desktop-better.png)
+#### Anmeldung & Registrierung (JWT-Authentifizierung)
+![Desktop – Anmeldung & Registrierung](./docs/screenshots/01-desktop-auth-login.png)
 
-#### Trend: Gleich (Kniebeuge)
-![Desktop – Kniebeuge (Trend: Gleich)](./docs/screenshots/03-desktop-same.png)
+#### Übungen, Persönliche Rekorde & Volumen-Verlauf (Two-Pane)
+![Desktop – Übungen & Verlauf (Trend: Besser)](./docs/screenshots/02-desktop-exercises-better.png)
 
-#### Trend: Schlechter (Kreuzheben)
-![Desktop – Kreuzheben (Trend: Schlechter)](./docs/screenshots/04-desktop-worse.png)
+#### Protein-Tracking & Tagesziel (Fortschritt 81 %)
+![Desktop – Protein-Tracking (Fortschritt)](./docs/screenshots/03-desktop-protein-progress.png)
 
-#### Leerzustand (Klimmzüge ohne Rekorde)
-![Desktop – Klimmzüge (Noch kein Rekord)](./docs/screenshots/02-desktop-empty.png)
-
-### Dialoge (Übung & Rekord erfassen)
-
-| Neue Übung anlegen | Rekord erfassen |
-| :---: | :---: |
-| ![Dialog – Neue Übung](./docs/screenshots/06-desktop-create-exercise-dialog.png) | ![Dialog – Rekord erfassen](./docs/screenshots/05-desktop-add-record-dialog.png) |
+#### Protein-Tracking – Tagesziel erreicht (100 %)
+![Desktop – Protein-Tracking (Ziel erreicht)](./docs/screenshots/04-desktop-protein-goal-reached.png)
 
 ### Smartphone / Kompakte Ansicht
 
-| Übungsliste | Detailansicht mit Verlauf & Historie |
-| :---: | :---: |
-| <img src="./docs/screenshots/07-mobile-list.png" alt="Mobile – Übungsliste" width="320" /> | <img src="./docs/screenshots/08-mobile-detail.png" alt="Mobile – Detailansicht" width="320" /> |
+| Anmeldung | Übungen & Verlauf | Protein-Tracking |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/05-mobile-auth.png" alt="Mobile – Anmeldung" width="260" /> | <img src="./docs/screenshots/06-mobile-exercises.png" alt="Mobile – Übungen & Verlauf" width="260" /> | <img src="./docs/screenshots/07-mobile-protein.png" alt="Mobile – Protein-Tracking" width="260" /> |
 
 ---
 
