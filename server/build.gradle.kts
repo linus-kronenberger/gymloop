@@ -28,8 +28,8 @@ dependencies {
     implementation(libs.exposed.kotlinDatetime)
     implementation(libs.postgresql)
     implementation(libs.hikaricp)
+    implementation(libs.h2)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.ktor.clientContentNegotiation)
     testImplementation(libs.kotlin.testJunit)
-    testImplementation(libs.h2)
 }

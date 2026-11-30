@@ -55,7 +55,7 @@ private data class WireDailyProteinSummaryDto(
 )
 
 /**
- * Ktor HTTP implementation of [ProteinRepository] communicating with `/api/v1/protein/*`.
+ * Ktor HTTP implementation of [ProteinRepository] communicating with the `/api/v1/protein` API.
  */
 class HttpProteinRepository(
     private val httpClient: HttpClient,
