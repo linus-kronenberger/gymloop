@@ -7,16 +7,13 @@ import com.example.gymloop.domain.model.PersonalRecord
 import com.example.gymloop.domain.model.ProgressTrend
 import com.example.gymloop.domain.model.Repetitions
 import com.example.gymloop.domain.model.WeightKg
-import com.example.gymloop.infrastructure.database.DatabaseFactory
-import com.example.gymloop.infrastructure.database.tables.ExercisesTable
-import com.example.gymloop.infrastructure.database.tables.PersonalRecordsTable
+import com.example.gymloop.infrastructure.database.PostgresTestSupport
 import kotlinx.coroutines.runBlocking
-import org.jetbrains.exposed.v1.jdbc.SchemaUtils
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -28,42 +25,37 @@ class ExposedExerciseRepositoryTest {
 
     @Before
     fun setUp() {
-        DatabaseFactory.init(
-            jdbcUrl = "jdbc:h2:mem:gymloop_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-            driverClassName = "org.h2.Driver",
-            user = "sa",
-            password = ""
-        )
-    }
-
-    @After
-    fun tearDown() {
-        transaction {
-            SchemaUtils.drop(PersonalRecordsTable, ExercisesTable)
-        }
+        PostgresTestSupport.resetDatabase()
     }
 
     @Test
-    fun testSaveAndFindExercise() = runBlocking {
-        val exerciseId = ExerciseId("bench-press")
-        val exercise = Exercise(
-            id = exerciseId,
-            name = ExerciseName("Bench Press")
-        )
+    fun `save and find exercises in PostgreSQL`() = runBlocking {
+        val benchId = ExerciseId("bench-press")
+        val squatId = ExerciseId("squat")
 
-        val saved = repository.saveExercise(exercise)
-        assertEquals("bench-press", saved.id.value)
-        assertEquals("Bench Press", saved.name.value)
+        val savedBench = repository.saveExercise(Exercise(benchId, ExerciseName("Bench Press")))
+        repository.saveExercise(Exercise(squatId, ExerciseName("Back Squat")))
 
-        val found = repository.findExerciseById(exerciseId)
+        assertEquals("bench-press", savedBench.id.value)
+        assertEquals("Bench Press", savedBench.name.value)
+
+        val found = repository.findExerciseById(benchId)
         assertNotNull(found)
         assertEquals("Bench Press", found.name.value)
+        assertTrue(found.records.isEmpty())
+
+        val all = repository.findAllExercises()
+        assertEquals(2, all.size)
+        assertEquals(setOf("Bench Press", "Back Squat"), all.map { it.name.value }.toSet())
     }
 
     @Test
-    fun testUpdateExercise() = runBlocking {
+    fun `update exercise name preserves existing personal records`() = runBlocking {
         val exerciseId = ExerciseId("squat")
         repository.saveExercise(Exercise(exerciseId, ExerciseName("Squats")))
+        repository.addPersonalRecord(
+            PersonalRecord("r1", exerciseId, WeightKg(100.0), Repetitions(5), Instant.fromEpochMilliseconds(1_000_000))
+        )
 
         val updated = repository.saveExercise(Exercise(exerciseId, ExerciseName("Barbell Back Squat")))
         assertEquals("Barbell Back Squat", updated.name.value)
@@ -71,46 +63,79 @@ class ExposedExerciseRepositoryTest {
         val found = repository.findExerciseById(exerciseId)
         assertNotNull(found)
         assertEquals("Barbell Back Squat", found.name.value)
+        assertEquals(1, found.records.size)
+        assertEquals(100.0, found.records.first().weight.value)
     }
 
     @Test
-    fun testAddAndRetrievePersonalRecordsWithTrend() = runBlocking {
+    fun `records inserted out of order are returned chronologically and compute BETTER, SAME, WORSE trends`() = runBlocking {
         val exerciseId = ExerciseId("deadlift")
         repository.saveExercise(Exercise(exerciseId, ExerciseName("Conventional Deadlift")))
 
         val t1 = Instant.fromEpochMilliseconds(1_000_000)
         val t2 = Instant.fromEpochMilliseconds(2_000_000)
+        val t3 = Instant.fromEpochMilliseconds(3_000_000)
+        val t4 = Instant.fromEpochMilliseconds(4_000_000)
 
-        val r1 = PersonalRecord("r1", exerciseId, WeightKg(140.0), Repetitions(5), t1)
-        val r2 = PersonalRecord("r2", exerciseId, WeightKg(150.0), Repetitions(5), t2)
+        // Insert out of chronological order to verify PostgreSQL ordering
+        repository.addPersonalRecord(PersonalRecord("r2", exerciseId, WeightKg(150.0), Repetitions(5), t2))
+        repository.addPersonalRecord(PersonalRecord("r1", exerciseId, WeightKg(140.0), Repetitions(5), t1))
 
-        repository.addPersonalRecord(r1)
-        repository.addPersonalRecord(r2)
+        val recordsAfterTwo = repository.findRecordsForExercise(exerciseId)
+        assertEquals(listOf("r1", "r2"), recordsAfterTwo.map { it.id })
+        assertEquals(ProgressTrend.BETTER, repository.findExerciseById(exerciseId)?.progressTrend)
 
-        val records = repository.findRecordsForExercise(exerciseId)
-        assertEquals(2, records.size)
-        assertEquals(140.0, records[0].weight.value)
-        assertEquals(150.0, records[1].weight.value)
+        // Same performance -> SAME
+        repository.addPersonalRecord(PersonalRecord("r3", exerciseId, WeightKg(150.0), Repetitions(5), t3))
+        assertEquals(ProgressTrend.SAME, repository.findExerciseById(exerciseId)?.progressTrend)
 
-        val exerciseWithRecords = repository.findExerciseById(exerciseId)
-        assertNotNull(exerciseWithRecords)
-        assertEquals(2, exerciseWithRecords.records.size)
-        assertEquals(ProgressTrend.BETTER, exerciseWithRecords.progressTrend)
+        // Lower performance -> WORSE
+        repository.addPersonalRecord(PersonalRecord("r4", exerciseId, WeightKg(135.0), Repetitions(5), t4))
+        val exercise = repository.findExerciseById(exerciseId)
+        assertNotNull(exercise)
+        assertEquals(4, exercise.records.size)
+        assertEquals(ProgressTrend.WORSE, exercise.progressTrend)
     }
 
     @Test
-    fun testDeleteExerciseCascadesRecords() = runBlocking {
+    fun `deleting exercise cascades to personal records in PostgreSQL`() = runBlocking {
         val exerciseId = ExerciseId("overhead-press")
+        val otherId = ExerciseId("pull-up")
         repository.saveExercise(Exercise(exerciseId, ExerciseName("Overhead Press")))
+        repository.saveExercise(Exercise(otherId, ExerciseName("Pull-Up")))
 
-        val record = PersonalRecord("ohp-1", exerciseId, WeightKg(60.0), Repetitions(5), Instant.fromEpochMilliseconds(1000))
-        repository.addPersonalRecord(record)
+        repository.addPersonalRecord(
+            PersonalRecord("ohp-1", exerciseId, WeightKg(60.0), Repetitions(5), Instant.fromEpochMilliseconds(1_000))
+        )
+        repository.addPersonalRecord(
+            PersonalRecord("pu-1", otherId, WeightKg(20.0), Repetitions(10), Instant.fromEpochMilliseconds(2_000))
+        )
 
-        val deleted = repository.deleteExercise(exerciseId)
-        assertTrue(deleted)
+        assertTrue(repository.deleteExercise(exerciseId))
+        assertFalse(repository.deleteExercise(exerciseId))
 
         assertNull(repository.findExerciseById(exerciseId))
-        val remainingRecords = repository.findRecordsForExercise(exerciseId)
-        assertTrue(remainingRecords.isEmpty())
+        assertTrue(repository.findRecordsForExercise(exerciseId).isEmpty())
+
+        // Other exercise and its records remain untouched
+        val other = repository.findExerciseById(otherId)
+        assertNotNull(other)
+        assertEquals(1, other.records.size)
+    }
+
+    @Test
+    fun `adding personal record for unknown exercise throws IllegalArgumentException`(): Unit = runBlocking {
+        val unknownId = ExerciseId("does-not-exist")
+        val record = PersonalRecord(
+            id = "orphan-1",
+            exerciseId = unknownId,
+            weight = WeightKg(80.0),
+            repetitions = Repetitions(8),
+            recordedAt = Instant.fromEpochMilliseconds(1_000)
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            repository.addPersonalRecord(record)
+        }
     }
 }

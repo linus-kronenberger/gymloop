@@ -20,7 +20,7 @@ material3 = "1.12.0-alpha03"
 exposed = "1.6.1"
 hikaricp = "6.2.1"
 postgresql = "42.7.5"
-h2 = "2.3.232"
+testcontainers = "1.21.3"
 kotlinx-datetime = "0.8.0"
 
 [libraries]
@@ -53,7 +53,7 @@ exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "e
 exposed-kotlin-datetime = { module = "org.jetbrains.exposed:exposed-kotlin-datetime", version.ref = "exposed" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
-h2 = { module = "com.h2database:h2", version.ref = "h2" }
+testcontainers-postgresql = { module = "org.testcontainers:postgresql", version.ref = "testcontainers" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
 [plugins]

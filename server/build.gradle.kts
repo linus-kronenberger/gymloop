@@ -22,7 +22,7 @@ dependencies {
     implementation(libs.hikaricp)
     implementation(libs.postgresql)
 
-    testImplementation(libs.h2)
+    testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
 }
