@@ -1,0 +1,72 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name ${domain_name};
+
+    client_max_body_size 10m;
+
+    # Compression for Compose WasmJS bundles and JSON API responses
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types
+        text/plain
+        text/css
+        application/json
+        application/javascript
+        application/wasm
+        image/svg+xml;
+
+    # Basic security headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Health check endpoint proxied to Ktor server
+    location = /health {
+        proxy_pass http://gymloop-server:8080/health;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # REST API reverse proxy to Ktor backend
+    location /api/ {
+        proxy_pass http://gymloop-server:8080/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Authorization $http_authorization;
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 10s;
+    }
+
+%{ if normalized_path == "/" ~}
+    # Compose Multiplatform Web App (WasmJS) at root path
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+%{ else ~}
+    # Redirect root to configured app subpath
+    location = / {
+        return 302 ${normalized_path}/;
+    }
+
+    location = ${normalized_path} {
+        return 301 ${normalized_path}/;
+    }
+
+    # Compose Multiplatform Web App (WasmJS) at configured subpath
+    location ^~ ${normalized_path}/ {
+        alias /usr/share/nginx/html/;
+        index index.html;
+        try_files $uri $uri/ ${normalized_path}/index.html;
+    }
+%{ endif ~}
+}

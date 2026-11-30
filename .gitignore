@@ -25,3 +25,11 @@ node_modules/
 .env.*
 !.env.example
 
+# Terraform & deployment bundles
+infra/terraform/.terraform/
+infra/terraform/.generated/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/.terraform.lock.hcl
+dist/
+
