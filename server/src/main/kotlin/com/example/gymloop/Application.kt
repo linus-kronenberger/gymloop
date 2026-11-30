@@ -23,6 +23,10 @@ import com.example.gymloop.infrastructure.auth.Pbkdf2PasswordHasher
 import com.example.gymloop.infrastructure.auth.UuidUserIdGenerator
 import com.example.gymloop.infrastructure.persistence.DatabaseFactory
 import com.example.gymloop.infrastructure.persistence.PostgresExerciseRepository
+import com.example.gymloop.protein.api.proteinRoutes
+import com.example.gymloop.protein.domain.ProteinRepository
+import com.example.gymloop.protein.persistence.InMemoryProteinRepository
+import com.example.gymloop.protein.persistence.PostgresProteinRepository
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -50,12 +54,14 @@ fun Application.module() = module(
     repository = null,
     jwtConfig = JwtConfig.fromEnvironment(),
     userRepository = InMemoryUserRepository(),
+    proteinRepository = defaultProteinRepository(),
 )
 
 fun Application.module(
     repository: ExerciseRepository? = null,
     jwtConfig: JwtConfig = JwtConfig.fromEnvironment(),
     userRepository: UserRepository = InMemoryUserRepository(),
+    proteinRepository: ProteinRepository = defaultProteinRepository(),
 ) {
     val activeRepository = repository ?: defaultExerciseRepository()
 
@@ -146,6 +152,7 @@ fun Application.module(
             createExercise = createExercise,
             addPersonalRecord = addPersonalRecord,
         )
+        proteinRoutes(repository = proteinRepository)
     }
 }
 
@@ -161,5 +168,18 @@ private fun defaultExerciseRepository(): ExerciseRepository {
             driverClassName = "org.h2.Driver",
         )
         PostgresExerciseRepository(db)
+    }
+}
+
+private fun defaultProteinRepository(): ProteinRepository {
+    val dbUrl = System.getenv("DATABASE_URL") ?: System.getenv("POSTGRES_URL")
+    return if (!dbUrl.isNullOrBlank()) {
+        PostgresProteinRepository(
+            jdbcUrl = dbUrl,
+            user = System.getenv("DATABASE_USER") ?: System.getenv("POSTGRES_USER") ?: "gymloop",
+            password = System.getenv("DATABASE_PASSWORD") ?: System.getenv("POSTGRES_PASSWORD") ?: "gymloop",
+        )
+    } else {
+        InMemoryProteinRepository()
     }
 }
