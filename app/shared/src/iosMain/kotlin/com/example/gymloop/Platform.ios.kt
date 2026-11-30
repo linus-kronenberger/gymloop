@@ -7,3 +7,5 @@ class IOSPlatform : Platform {
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()
+
+actual fun defaultApiBaseUrl(): String = "http://localhost:8080"

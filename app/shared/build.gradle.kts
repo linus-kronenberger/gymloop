@@ -51,7 +51,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
-            implementation(libs.ktor.clientAndroid)
+            implementation(libs.ktor.clientOkhttp)
         }
         commonMain.dependencies {
             api(project(":core"))
@@ -73,6 +73,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutinesTest)
+            implementation(libs.ktor.clientMock)
         }
         iosMain.dependencies {
             implementation(libs.ktor.clientDarwin)

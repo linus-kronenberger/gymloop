@@ -1,14 +1,26 @@
 package com.example.gymloop
 
 import com.example.gymloop.api.ErrorResponse
+import com.example.gymloop.api.auth.ErrorResponse as AuthErrorResponse
+import com.example.gymloop.api.auth.authRoutes
+import com.example.gymloop.api.auth.configureJwtAuth
 import com.example.gymloop.api.exerciseRoutes
 import com.example.gymloop.application.AddPersonalRecordUseCase
 import com.example.gymloop.application.CreateExerciseUseCase
 import com.example.gymloop.application.GetExerciseUseCase
 import com.example.gymloop.application.ListExercisesUseCase
+import com.example.gymloop.application.auth.GetCurrentUserUseCase
+import com.example.gymloop.application.auth.LoginUserUseCase
+import com.example.gymloop.application.auth.RegisterUserUseCase
 import com.example.gymloop.domain.DomainError
 import com.example.gymloop.domain.DomainException
 import com.example.gymloop.domain.ExerciseRepository
+import com.example.gymloop.domain.auth.UserRepository
+import com.example.gymloop.infrastructure.auth.InMemoryUserRepository
+import com.example.gymloop.infrastructure.auth.JwtConfig
+import com.example.gymloop.infrastructure.auth.JwtTokenProvider
+import com.example.gymloop.infrastructure.auth.Pbkdf2PasswordHasher
+import com.example.gymloop.infrastructure.auth.UuidUserIdGenerator
 import com.example.gymloop.infrastructure.persistence.DatabaseFactory
 import com.example.gymloop.infrastructure.persistence.PostgresExerciseRepository
 import io.ktor.http.HttpHeaders
@@ -19,6 +31,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
@@ -33,24 +46,58 @@ fun main() {
         .start(wait = true)
 }
 
-fun Application.module(repository: ExerciseRepository? = null) {
-    val activeRepository = repository ?: PostgresExerciseRepository(DatabaseFactory.init())
+fun Application.module() = module(
+    repository = null,
+    jwtConfig = JwtConfig.fromEnvironment(),
+    userRepository = InMemoryUserRepository(),
+)
+
+fun Application.module(
+    repository: ExerciseRepository? = null,
+    jwtConfig: JwtConfig = JwtConfig.fromEnvironment(),
+    userRepository: UserRepository = InMemoryUserRepository(),
+) {
+    val activeRepository = repository ?: defaultExerciseRepository()
+
+    val tokenProvider = JwtTokenProvider(jwtConfig)
+    val passwordHasher = Pbkdf2PasswordHasher()
+    val userIdGenerator = UuidUserIdGenerator()
+
+    val registerUserUseCase = RegisterUserUseCase(
+        userRepository = userRepository,
+        passwordHasher = passwordHasher,
+        tokenProvider = tokenProvider,
+        userIdGenerator = userIdGenerator,
+    )
+    val loginUserUseCase = LoginUserUseCase(
+        userRepository = userRepository,
+        passwordHasher = passwordHasher,
+        tokenProvider = tokenProvider,
+    )
+    val getCurrentUserUseCase = GetCurrentUserUseCase(
+        userRepository = userRepository,
+    )
 
     install(ContentNegotiation) {
         json(
             Json {
                 ignoreUnknownKeys = true
                 encodeDefaults = true
-            }
+            },
         )
     }
+
     install(CORS) {
+        anyHost()
         allowHeader(HttpHeaders.ContentType)
+        allowHeader(HttpHeaders.Authorization)
         allowMethod(HttpMethod.Get)
         allowMethod(HttpMethod.Post)
+        allowMethod(HttpMethod.Put)
+        allowMethod(HttpMethod.Delete)
         allowMethod(HttpMethod.Options)
-        anyHost()
     }
+
     install(StatusPages) {
         exception<DomainException> { call, cause ->
             val status = when (cause.error) {
@@ -63,7 +110,18 @@ fun Application.module(repository: ExerciseRepository? = null) {
         exception<IllegalArgumentException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, ErrorResponse(cause.message ?: "Invalid request"))
         }
+        exception<BadRequestException> { call, _ ->
+            call.respond(
+                HttpStatusCode.BadRequest,
+                AuthErrorResponse(
+                    code = "BAD_REQUEST",
+                    message = "Ungültige Anfrage.",
+                ),
+            )
+        }
     }
+
+    configureJwtAuth(jwtConfig = jwtConfig, tokenProvider = tokenProvider)
 
     val listExercises = ListExercisesUseCase(activeRepository)
     val getExercise = GetExerciseUseCase(activeRepository)
@@ -71,14 +129,37 @@ fun Application.module(repository: ExerciseRepository? = null) {
     val addPersonalRecord = AddPersonalRecordUseCase(activeRepository)
 
     routing {
+        get("/") {
+            call.respondText(sayHello("Ktor"))
+        }
         get("/health") {
             call.respondText("OK")
         }
+        authRoutes(
+            registerUserUseCase = registerUserUseCase,
+            loginUserUseCase = loginUserUseCase,
+            getCurrentUserUseCase = getCurrentUserUseCase,
+        )
         exerciseRoutes(
             listExercises = listExercises,
             getExercise = getExercise,
             createExercise = createExercise,
-            addPersonalRecord = addPersonalRecord
+            addPersonalRecord = addPersonalRecord,
         )
+    }
+}
+
+private fun defaultExerciseRepository(): ExerciseRepository {
+    val postgresUrl = System.getenv("POSTGRES_URL")
+    return if (!postgresUrl.isNullOrBlank()) {
+        PostgresExerciseRepository(DatabaseFactory.init())
+    } else {
+        val db = DatabaseFactory.init(
+            jdbcUrl = "jdbc:h2:mem:gymloop_default_${System.nanoTime()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            user = "sa",
+            password = "",
+            driverClassName = "org.h2.Driver",
+        )
+        PostgresExerciseRepository(db)
     }
 }
