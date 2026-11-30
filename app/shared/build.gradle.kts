@@ -73,6 +73,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutinesTest)
+            implementation(libs.ktor.clientMock)
         }
         iosMain.dependencies {
             implementation(libs.ktor.clientDarwin)
