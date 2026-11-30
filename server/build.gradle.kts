@@ -29,5 +29,5 @@ dependencies {
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.ktor.clientContentNegotiation)
     testImplementation(libs.kotlin.testJunit)
-    testImplementation(libs.h2)
+    testImplementation(libs.testcontainers.postgresql)
 }
