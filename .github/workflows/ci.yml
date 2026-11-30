@@ -52,6 +52,16 @@ jobs:
           pg_isready -h localhost -p 5432 -U gymloop -d gymloop
 
       - name: Run Core & Server Tests
+        env:
+          TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/gymloop
+          TEST_DATABASE_USER: gymloop
+          TEST_DATABASE_PASSWORD: gymloop_password
+          DATABASE_URL: jdbc:postgresql://localhost:5432/gymloop
+          DATABASE_USER: gymloop
+          DATABASE_PASSWORD: gymloop_password
+          POSTGRES_URL: jdbc:postgresql://localhost:5432/gymloop
+          POSTGRES_USER: gymloop
+          POSTGRES_PASSWORD: gymloop_password
         run: ./gradlew :core:jvmTest :server:test
 
       - name: Run Shared Multiplatform Tests (Android Host)
