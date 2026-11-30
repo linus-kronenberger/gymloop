@@ -1,3 +1,37 @@
+# gymloop
+
+Fitness-App auf Basis von **Kotlin Multiplatform (KMP)** und **Compose Multiplatform** (Android, iOS, Web) mit einem **Ktor-Server** und **PostgreSQL**-Persistenz.
+
+## App-Vorschau (Screenshots)
+
+### Desktop / Web (Adaptive Two-Pane-Ansicht)
+
+#### Trend: Besser (Bankdrücken)
+![Desktop – Bankdrücken (Trend: Besser)](./docs/screenshots/01-desktop-better.png)
+
+#### Trend: Gleich (Kniebeuge)
+![Desktop – Kniebeuge (Trend: Gleich)](./docs/screenshots/03-desktop-same.png)
+
+#### Trend: Schlechter (Kreuzheben)
+![Desktop – Kreuzheben (Trend: Schlechter)](./docs/screenshots/04-desktop-worse.png)
+
+#### Leerzustand (Klimmzüge ohne Rekorde)
+![Desktop – Klimmzüge (Noch kein Rekord)](./docs/screenshots/02-desktop-empty.png)
+
+### Dialoge (Übung & Rekord erfassen)
+
+| Neue Übung anlegen | Rekord erfassen |
+| :---: | :---: |
+| ![Dialog – Neue Übung](./docs/screenshots/06-desktop-create-exercise-dialog.png) | ![Dialog – Rekord erfassen](./docs/screenshots/05-desktop-add-record-dialog.png) |
+
+### Smartphone / Kompakte Ansicht
+
+| Übungsliste | Detailansicht mit Verlauf & Historie |
+| :---: | :---: |
+| <img src="./docs/screenshots/07-mobile-list.png" alt="Mobile – Übungsliste" width="320" /> | <img src="./docs/screenshots/08-mobile-detail.png" alt="Mobile – Detailansicht" width="320" /> |
+
+---
+
 This is a Kotlin Multiplatform project targeting Android, iOS, Web, Server.
 
 * [/app/iosApp](./app/iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose
