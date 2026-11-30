@@ -80,18 +80,28 @@ class PostgresProteinRepository(
 
     override suspend fun saveGoal(goal: ProteinGoal): ProteinGoal = withContext(Dispatchers.IO) {
         openConnection().use { connection ->
-            connection.prepareStatement(
+            val updatedRows = connection.prepareStatement(
                 """
-                INSERT INTO protein_goals (id, daily_target_grams, updated_at_epoch_millis)
-                VALUES (1, ?, ?)
-                ON CONFLICT (id) DO UPDATE SET
-                    daily_target_grams = EXCLUDED.daily_target_grams,
-                    updated_at_epoch_millis = EXCLUDED.updated_at_epoch_millis
+                UPDATE protein_goals
+                SET daily_target_grams = ?, updated_at_epoch_millis = ?
+                WHERE id = 1
                 """.trimIndent(),
             ).use { stmt ->
                 stmt.setDouble(1, goal.dailyTarget.value)
                 stmt.setLong(2, goal.updatedAt.value)
                 stmt.executeUpdate()
+            }
+            if (updatedRows == 0) {
+                connection.prepareStatement(
+                    """
+                    INSERT INTO protein_goals (id, daily_target_grams, updated_at_epoch_millis)
+                    VALUES (1, ?, ?)
+                    """.trimIndent(),
+                ).use { stmt ->
+                    stmt.setDouble(1, goal.dailyTarget.value)
+                    stmt.setLong(2, goal.updatedAt.value)
+                    stmt.executeUpdate()
+                }
             }
         }
         goal
