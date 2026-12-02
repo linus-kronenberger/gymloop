@@ -59,6 +59,33 @@
                 "panel": "dedicated"
             },
             "problemMatcher": []
+        },
+        {
+            "label": "Web: Run (Wasm)",
+            "type": "shell",
+            "command": "./gradlew :app:webApp:wasmJsBrowserDevelopmentRun",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": [
+                {
+                    "pattern": [
+                        {
+                            "regexp": ".",
+                            "file": 1,
+                            "location": 2,
+                            "message": 3
+                        }
+                    ],
+                    "background": {
+                        "activeOnStart": true,
+                        "beginsPattern": "^> Task :app:webApp:wasmJsBrowserDevelopmentRun",
+                        "endsPattern": "webpack .* compiled"
+                    }
+                }
+            ]
         }
     ]
 }
