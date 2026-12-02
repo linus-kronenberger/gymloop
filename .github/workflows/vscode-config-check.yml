@@ -1,0 +1,61 @@
+name: VS Code Config Check
+
+on:
+  push:
+    branches: [ main, 'feat/**', 'chore/**', 'fix/**', 'ci/**' ]
+    paths:
+      - '.vscode/**'
+      - '.github/workflows/vscode-config-check.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.vscode/**'
+      - '.github/workflows/vscode-config-check.yml'
+
+jobs:
+  validate-vscode-configs:
+    name: Validate .vscode JSON & Task References
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON syntax
+        run: |
+          for file in .vscode/*.json; do
+            echo "Validating $file"
+            jq empty "$file"
+          done
+
+      - name: Verify preLaunchTask references exist in tasks.json
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open(".vscode/launch.json") as f:
+              launch = json.load(f)
+          with open(".vscode/tasks.json") as f:
+              tasks = json.load(f)
+
+          task_labels = {t["label"] for t in tasks.get("tasks", [])}
+          config_names = {c["name"] for c in launch.get("configurations", [])}
+
+          errors = []
+          for cfg in launch.get("configurations", []):
+              pre = cfg.get("preLaunchTask")
+              if pre and pre not in task_labels:
+                  errors.append(f"Configuration '{cfg['name']}' references unknown preLaunchTask '{pre}'")
+
+          for comp in launch.get("compounds", []):
+              for ref in comp.get("configurations", []):
+                  if ref not in config_names:
+                      errors.append(f"Compound '{comp['name']}' references unknown configuration '{ref}'")
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          print("All launch.json preLaunchTask and compound references are valid.")
+          EOF
