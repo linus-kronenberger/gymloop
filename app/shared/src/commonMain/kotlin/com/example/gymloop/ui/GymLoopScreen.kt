@@ -327,32 +327,36 @@ private fun ExerciseDetailPane(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (showBackButton) {
-                        if (isLiquidGlass()) {
-                            GlassSecondaryButton(onClick = onBack) {
-                                Text("← Zurück")
-                            }
-                        } else {
-                            TextButton(onClick = onBack) {
-                                Text("← Zurück")
-                            }
+                if (showBackButton) {
+                    if (isLiquidGlass()) {
+                        GlassSecondaryButton(
+                            onClick = onBack,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            Text("← Zurück", maxLines = 1)
+                        }
+                    } else {
+                        TextButton(onClick = onBack) {
+                            Text("← Zurück", maxLines = 1)
                         }
                     }
-                    Text(
-                        text = exercise.name.value,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
-                GlassPrimaryButton(onClick = { onAddRecordClick(exercise) }) {
-                    Text("+ Rekord")
+                Text(
+                    text = exercise.name.value,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                GlassPrimaryButton(
+                    onClick = { onAddRecordClick(exercise) },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text("+ Rekord", maxLines = 1)
                 }
             }
         }

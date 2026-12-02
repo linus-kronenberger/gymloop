@@ -318,6 +318,7 @@ fun GlassSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     if (!isLiquidGlass()) {
@@ -325,6 +326,7 @@ fun GlassSecondaryButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
+            contentPadding = contentPadding,
             content = content,
         )
         return
@@ -346,6 +348,7 @@ fun GlassSecondaryButton(
             containerColor = palette.glassElevatedTop.copy(alpha = 0.72f),
             contentColor = palette.inkPrimary,
         ),
+        contentPadding = contentPadding,
         content = content,
     )
 }
