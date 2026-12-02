@@ -59,3 +59,7 @@ jobs:
 
       - name: Assemble Android Debug APK
         run: ./gradlew :app:androidApp:assembleDebug
+
+      - name: Build Web (Wasm)
+        run: ./gradlew :app:webApp:wasmJsBrowserDistribution
+
