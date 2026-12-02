@@ -28,12 +28,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.gymloop.protein.domain.ProteinEntryId
 import com.example.gymloop.protein.presentation.ProteinTrackerStateHolder
 import com.example.gymloop.protein.presentation.ProteinUiState
+import com.example.gymloop.ui.theme.isLiquidGlass
 import kotlinx.coroutines.launch
 
 @Composable
@@ -43,6 +45,7 @@ fun ProteinTrackerScreen(
 ) {
     val uiState by stateHolder.uiState.collectAsState()
     val scope = rememberCoroutineScope()
+    val liquidGlass = isLiquidGlass()
 
     LaunchedEffect(stateHolder) {
         stateHolder.refresh()
@@ -50,7 +53,7 @@ fun ProteinTrackerScreen(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = if (liquidGlass) Color.Transparent else MaterialTheme.colorScheme.background,
     ) {
         BoxWithConstraints(
             modifier = Modifier

@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,6 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.gymloop.ui.theme.GlassCard
+import com.example.gymloop.ui.theme.GlassPrimaryButton
+import com.example.gymloop.ui.theme.GlassSecondaryButton
+import com.example.gymloop.ui.theme.LocalLiquidGlassPalette
+import com.example.gymloop.ui.theme.isLiquidGlass
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -31,7 +35,10 @@ internal fun GoalEditorCard(
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    val liquidGlass = isLiquidGlass()
+    val inputShape = RoundedCornerShape(LocalLiquidGlassPalette.current.inputCornerRadius)
+
+    GlassCard(modifier = Modifier.fillMaxWidth(), elevated = liquidGlass) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -49,6 +56,7 @@ internal fun GoalEditorCard(
                 label = { Text("Tagesziel in Gramm") },
                 placeholder = { Text("z. B. 150") },
                 singleLine = true,
+                shape = if (liquidGlass) inputShape else MaterialTheme.shapes.extraSmall,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -67,11 +75,17 @@ internal fun GoalEditorCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onCancel) {
-                    Text("Abbrechen")
+                if (liquidGlass) {
+                    GlassSecondaryButton(onClick = onCancel) {
+                        Text("Abbrechen")
+                    }
+                } else {
+                    TextButton(onClick = onCancel) {
+                        Text("Abbrechen")
+                    }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = onSave) {
+                GlassPrimaryButton(onClick = onSave) {
                     Text("Ziel speichern")
                 }
             }
@@ -89,7 +103,10 @@ internal fun AddProteinCard(
     onSubmit: () -> Unit,
     onQuickAdd: (Double, String) -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    val liquidGlass = isLiquidGlass()
+    val inputShape = RoundedCornerShape(LocalLiquidGlassPalette.current.inputCornerRadius)
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -130,6 +147,7 @@ internal fun AddProteinCard(
                     label = { Text("Gramm") },
                     placeholder = { Text("30") },
                     singleLine = true,
+                    shape = if (liquidGlass) inputShape else MaterialTheme.shapes.extraSmall,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.weight(0.42f),
                 )
@@ -139,11 +157,12 @@ internal fun AddProteinCard(
                     label = { Text("Mahlzeit / Quelle") },
                     placeholder = { Text("z. B. Skyr, Hähnchen") },
                     singleLine = true,
+                    shape = if (liquidGlass) inputShape else MaterialTheme.shapes.extraSmall,
                     modifier = Modifier.weight(0.58f),
                 )
             }
 
-            Button(
+            GlassPrimaryButton(
                 onClick = onSubmit,
                 modifier = Modifier.fillMaxWidth(),
             ) {

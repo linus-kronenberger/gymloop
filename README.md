@@ -31,6 +31,16 @@ Fitness-App auf Basis von **Kotlin Multiplatform (KMP)** und **Compose Multiplat
 | :---: | :---: |
 | <img src="./docs/screenshots/08-mobile-exercises-detail.png" alt="Mobile – Übungsdetail & Verlauf" width="300" /> | <img src="./docs/screenshots/09-mobile-protein-tracker.png" alt="Mobile – Protein-Tracking (Ziel erreicht)" width="300" /> |
 
+### iOS (Liquid Glass Design)
+
+| iOS – JWT-Anmeldung | iOS – Übungsliste & Trends |
+| :---: | :---: |
+| <img src="./docs/screenshots/10-ios-liquid-glass-auth.png" alt="iOS Liquid Glass – Anmeldung" width="300" /> | <img src="./docs/screenshots/11-ios-liquid-glass-exercises-list.png" alt="iOS Liquid Glass – Übungsliste" width="300" /> |
+
+| iOS – Übungs-Detail & Verlaufsgraph | iOS – Protein-Tracking & Tagesziel |
+| :---: | :---: |
+| <img src="./docs/screenshots/12-ios-liquid-glass-exercises-detail.png" alt="iOS Liquid Glass – Übungsdetail & Verlauf" width="300" /> | <img src="./docs/screenshots/13-ios-liquid-glass-protein-tracker.png" alt="iOS Liquid Glass – Protein-Tracking" width="300" /> |
+
 ---
 
 This is a Kotlin Multiplatform project targeting Android, iOS, Web, Server.

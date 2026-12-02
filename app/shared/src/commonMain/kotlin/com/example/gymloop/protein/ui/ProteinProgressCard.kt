@@ -1,5 +1,6 @@
 package com.example.gymloop.protein.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,9 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,14 +29,20 @@ import androidx.compose.ui.unit.dp
 import com.example.gymloop.protein.domain.DailyProteinLog
 import com.example.gymloop.protein.domain.ProteinGoalStatus
 import com.example.gymloop.protein.presentation.formatGrams
+import com.example.gymloop.ui.theme.GlassCard
+import com.example.gymloop.ui.theme.GlassSecondaryButton
+import com.example.gymloop.ui.theme.LocalLiquidGlassPalette
+import com.example.gymloop.ui.theme.isLiquidGlass
 
 @Composable
 internal fun ProteinOverviewCard(
     dailyLog: DailyProteinLog,
     onEditGoal: () -> Unit,
 ) {
+    val liquidGlass = isLiquidGlass()
+    val palette = LocalLiquidGlassPalette.current
     val ringColor = when (dailyLog.status) {
-        ProteinGoalStatus.GOAL_REACHED -> Color(0xFF2E7D32)
+        ProteinGoalStatus.GOAL_REACHED -> if (liquidGlass) palette.trendBetter else Color(0xFF2E7D32)
         ProteinGoalStatus.BELOW_GOAL -> MaterialTheme.colorScheme.primary
         ProteinGoalStatus.NO_GOAL_SET -> MaterialTheme.colorScheme.outline
     }
@@ -46,9 +52,9 @@ internal fun ProteinOverviewCard(
         ProteinGoalStatus.NO_GOAL_SET -> "Kein Proteinziel gesetzt"
     }
 
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        elevated = true,
     ) {
         Column(
             modifier = Modifier
@@ -86,8 +92,9 @@ internal fun ProteinOverviewCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Surface(
-                        color = ringColor.copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(8.dp),
+                        color = ringColor.copy(alpha = if (liquidGlass) 0.16f else 0.14f),
+                        shape = if (liquidGlass) CircleShape else RoundedCornerShape(8.dp),
+                        border = if (liquidGlass) BorderStroke(1.dp, ringColor.copy(alpha = 0.28f)) else null,
                     ) {
                         Text(
                             text = statusBadgeText,
@@ -108,13 +115,24 @@ internal fun ProteinOverviewCard(
                 }
             }
 
-            FilledTonalButton(
-                onClick = onEditGoal,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    if (dailyLog.goal == null) "Proteinziel festlegen" else "Proteinziel anpassen",
-                )
+            if (liquidGlass) {
+                GlassSecondaryButton(
+                    onClick = onEditGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (dailyLog.goal == null) "Proteinziel festlegen" else "Proteinziel anpassen",
+                    )
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = onEditGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (dailyLog.goal == null) "Proteinziel festlegen" else "Proteinziel anpassen",
+                    )
+                }
             }
         }
     }

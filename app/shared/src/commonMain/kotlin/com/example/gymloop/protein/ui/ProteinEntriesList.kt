@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.example.gymloop.protein.domain.ProteinEntry
 import com.example.gymloop.protein.domain.ProteinEntryId
 import com.example.gymloop.protein.presentation.formatGrams
+import com.example.gymloop.ui.theme.GlassCard
 
 @Composable
 internal fun ProteinEntriesCard(
@@ -34,7 +33,7 @@ internal fun ProteinEntriesCard(
     onDeleteEntry: (ProteinEntryId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier) {
+    GlassCard(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -71,10 +70,10 @@ internal fun ProteinEntryRow(
     entry: ProteinEntry,
     onDelete: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = 2.dp,
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
+        elevated = true,
+        cornerRadius = 16.dp,
     ) {
         Row(
             modifier = Modifier

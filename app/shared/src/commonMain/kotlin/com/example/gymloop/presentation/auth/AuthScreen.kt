@@ -14,27 +14,31 @@ import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.gymloop.domain.auth.AuthenticatedUser
+import com.example.gymloop.ui.theme.GlassCard
+import com.example.gymloop.ui.theme.GlassPrimaryButton
+import com.example.gymloop.ui.theme.GlassSecondaryButton
+import com.example.gymloop.ui.theme.GlassSegmentedControl
+import com.example.gymloop.ui.theme.LiquidGlassBackdrop
+import com.example.gymloop.ui.theme.LocalLiquidGlassPalette
+import com.example.gymloop.ui.theme.isLiquidGlass
 
 @Composable
 fun AuthScreen(
@@ -43,10 +47,7 @@ fun AuthScreen(
 ) {
     val state by stateHolder.uiState.collectAsState()
 
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
+    LiquidGlassBackdrop(modifier = modifier.fillMaxSize()) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
@@ -107,6 +108,7 @@ private fun BrandHeader(
         Text(
             text = "gymloop",
             style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
@@ -123,9 +125,9 @@ private fun AuthCard(
     stateHolder: AuthStateHolder,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    GlassCard(
         modifier = modifier,
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevated = true,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -156,15 +158,27 @@ private fun CredentialsFormContent(
     state: AuthUiState,
     stateHolder: AuthStateHolder,
 ) {
+    val liquidGlass = isLiquidGlass()
+    val inputShape = RoundedCornerShape(LocalLiquidGlassPalette.current.inputCornerRadius)
     val modes = listOf(AuthMode.LOGIN to "Anmelden", AuthMode.REGISTER to "Registrieren")
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        modes.forEachIndexed { index, (mode, label) ->
-            SegmentedButton(
-                selected = state.mode == mode,
-                onClick = { stateHolder.onModeChange(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-            ) {
-                Text(label)
+
+    if (liquidGlass) {
+        GlassSegmentedControl(
+            options = modes.map { it.second },
+            selectedIndex = modes.indexOfFirst { it.first == state.mode }.coerceAtLeast(0),
+            onSelect = { index -> stateHolder.onModeChange(modes[index].first) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            modes.forEachIndexed { index, (mode, label) ->
+                SegmentedButton(
+                    selected = state.mode == mode,
+                    onClick = { stateHolder.onModeChange(mode) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                ) {
+                    Text(label)
+                }
             }
         }
     }
@@ -175,6 +189,7 @@ private fun CredentialsFormContent(
         label = { Text("E-Mail") },
         singleLine = true,
         enabled = !state.isLoading,
+        shape = if (liquidGlass) inputShape else MaterialTheme.shapes.extraSmall,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -185,6 +200,7 @@ private fun CredentialsFormContent(
         singleLine = true,
         enabled = !state.isLoading,
         visualTransformation = PasswordVisualTransformation(),
+        shape = if (liquidGlass) inputShape else MaterialTheme.shapes.extraSmall,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -204,7 +220,7 @@ private fun CredentialsFormContent(
         )
     }
 
-    Button(
+    GlassPrimaryButton(
         onClick = stateHolder::submit,
         enabled = !state.isLoading,
         modifier = Modifier.fillMaxWidth(),
@@ -266,14 +282,14 @@ private fun AuthenticatedSessionContent(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            GlassPrimaryButton(
                 onClick = onRefreshProfile,
                 enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Profil mit JWT prüfen (/me)")
             }
-            OutlinedButton(
+            GlassSecondaryButton(
                 onClick = onLogout,
                 enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth(),

@@ -1,5 +1,6 @@
 package com.example.gymloop.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,8 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -26,6 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gymloop.domain.PersonalRecord
 import com.example.gymloop.domain.ProgressTrend
+import com.example.gymloop.ui.theme.GlassCard
+import com.example.gymloop.ui.theme.LocalLiquidGlassPalette
+import com.example.gymloop.ui.theme.isLiquidGlass
 import kotlin.math.roundToInt
 
 private val TrendBetterColor = Color(0xFF2E7D32)
@@ -34,17 +38,24 @@ private val TrendWorseColor = Color(0xFFC62828)
 
 @Composable
 fun TrendBadge(trend: ProgressTrend, modifier: Modifier = Modifier) {
+    val liquidGlass = isLiquidGlass()
+    val palette = LocalLiquidGlassPalette.current
+    val betterColor = if (liquidGlass) palette.trendBetter else TrendBetterColor
+    val sameColor = if (liquidGlass) palette.trendSame else TrendSameColor
+    val worseColor = if (liquidGlass) palette.trendWorse else TrendWorseColor
+
     val (label, color) = when (trend) {
-        ProgressTrend.BETTER -> "Besser" to TrendBetterColor
-        ProgressTrend.SAME -> "Gleich" to TrendSameColor
-        ProgressTrend.WORSE -> "Schlechter" to TrendWorseColor
+        ProgressTrend.BETTER -> "Besser" to betterColor
+        ProgressTrend.SAME -> "Gleich" to sameColor
+        ProgressTrend.WORSE -> "Schlechter" to worseColor
         ProgressTrend.INSUFFICIENT_DATA -> "Noch kein Vergleich" to MaterialTheme.colorScheme.outline
     }
 
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = color.copy(alpha = 0.14f)
+        shape = if (liquidGlass) CircleShape else MaterialTheme.shapes.small,
+        color = color.copy(alpha = if (liquidGlass) 0.16f else 0.14f),
+        border = if (liquidGlass) BorderStroke(1.dp, color.copy(alpha = 0.30f)) else null,
     ) {
         Text(
             text = label,
@@ -62,11 +73,12 @@ fun ProgressChart(
     latestTrend: ProgressTrend,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val liquidGlass = isLiquidGlass()
+    val palette = LocalLiquidGlassPalette.current
+
+    GlassCard(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        elevated = liquidGlass,
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -103,11 +115,15 @@ fun ProgressChart(
                 val minVol = volumes.min()
                 val maxVol = volumes.max()
                 val lineColor = MaterialTheme.colorScheme.primary
-                val gridColor = MaterialTheme.colorScheme.outlineVariant
+                val gridColor = if (liquidGlass) {
+                    palette.inkSecondary.copy(alpha = 0.16f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                }
                 val pointHighlightColor = when (latestTrend) {
-                    ProgressTrend.BETTER -> TrendBetterColor
-                    ProgressTrend.SAME -> TrendSameColor
-                    ProgressTrend.WORSE -> TrendWorseColor
+                    ProgressTrend.BETTER -> if (liquidGlass) palette.trendBetter else TrendBetterColor
+                    ProgressTrend.SAME -> if (liquidGlass) palette.trendSame else TrendSameColor
+                    ProgressTrend.WORSE -> if (liquidGlass) palette.trendWorse else TrendWorseColor
                     ProgressTrend.INSUFFICIENT_DATA -> lineColor
                 }
 
@@ -138,8 +154,8 @@ fun ProgressChart(
                     val verticalPadding = 16.dp.toPx()
                     val chartWidth = (size.width - horizontalPadding * 2).coerceAtLeast(1f)
                     val chartHeight = (size.height - verticalPadding * 2).coerceAtLeast(1f)
+                    val bottomY = verticalPadding + chartHeight
 
-                    // Horizontal reference lines
                     for (step in 0..2) {
                         val y = verticalPadding + chartHeight * (step / 2f)
                         drawLine(
@@ -167,14 +183,35 @@ fun ProgressChart(
                     }
 
                     if (points.size > 1) {
-                        val path = Path().apply {
+                        val linePath = Path().apply {
                             moveTo(points.first().x, points.first().y)
                             for (i in 1 until points.size) {
                                 lineTo(points[i].x, points[i].y)
                             }
                         }
+
+                        if (liquidGlass) {
+                            val fillPath = Path().apply {
+                                moveTo(points.first().x, bottomY)
+                                points.forEach { pt -> lineTo(pt.x, pt.y) }
+                                lineTo(points.last().x, bottomY)
+                                close()
+                            }
+                            drawPath(
+                                path = fillPath,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        lineColor.copy(alpha = 0.24f),
+                                        lineColor.copy(alpha = 0.0f),
+                                    ),
+                                    startY = verticalPadding,
+                                    endY = bottomY,
+                                ),
+                            )
+                        }
+
                         drawPath(
-                            path = path,
+                            path = linePath,
                             color = lineColor,
                             style = Stroke(
                                 width = 3.dp.toPx(),
@@ -186,6 +223,13 @@ fun ProgressChart(
 
                     points.forEachIndexed { index, point ->
                         val color = if (index == points.lastIndex) pointHighlightColor else lineColor
+                        if (liquidGlass) {
+                            drawCircle(
+                                color = Color.White,
+                                radius = if (index == points.lastIndex) 8.dp.toPx() else 5.5.dp.toPx(),
+                                center = point
+                            )
+                        }
                         drawCircle(
                             color = color,
                             radius = if (index == points.lastIndex) 6.dp.toPx() else 4.dp.toPx(),
