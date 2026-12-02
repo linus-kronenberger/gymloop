@@ -1,0 +1,52 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Server: Debug (Gradle)",
+            "type": "java",
+            "request": "attach",
+            "hostName": "localhost",
+            "port": 5005,
+            "preLaunchTask": "Server: Run (Debug)"
+        },
+        {
+            "name": "Server: Launch (Java)",
+            "type": "java",
+            "request": "launch",
+            "mainClass": "com.example.gymloop.ApplicationKt",
+            "projectName": "server"
+        },
+        {
+            "name": "iOS: Debug (SweetPad)",
+            "type": "sweetpad-lldb",
+            "request": "launch",
+            "preLaunchTask": "sweetpad: launch"
+        },
+        {
+            "name": "Web: Debug (Chrome)",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}/app/webApp",
+            "preLaunchTask": "Web: Run (Wasm)"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Server + iOS (Debug)",
+            "configurations": [
+                "Server: Debug (Gradle)",
+                "iOS: Debug (SweetPad)"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "Server + Web (Debug)",
+            "configurations": [
+                "Server: Debug (Gradle)",
+                "Web: Debug (Chrome)"
+            ],
+            "stopAll": true
+        }
+    ]
+}

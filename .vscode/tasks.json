@@ -1,0 +1,91 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Server: Run",
+            "type": "shell",
+            "command": "./gradlew :server:run",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Run (Debug)",
+            "type": "shell",
+            "command": "./gradlew :server:run --debug-jvm",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": [
+                {
+                    "pattern": [
+                        {
+                            "regexp": ".",
+                            "file": 1,
+                            "location": 2,
+                            "message": 3
+                        }
+                    ],
+                    "background": {
+                        "activeOnStart": true,
+                        "beginsPattern": "^> Task :server:run",
+                        "endsPattern": "Listening for transport dt_socket at address: 5005"
+                    }
+                }
+            ]
+        },
+        {
+            "label": "sweetpad: launch",
+            "type": "sweetpad",
+            "action": "launch",
+            "scheme": "iosApp",
+            "configuration": "Debug",
+            "problemMatcher": [
+                "$sweetpad-xcodebuild-default"
+            ]
+        },
+        {
+            "label": "iOS: Build (Simulator)",
+            "type": "shell",
+            "command": "xcodebuild -project app/iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Web: Run (Wasm)",
+            "type": "shell",
+            "command": "./gradlew :app:webApp:wasmJsBrowserDevelopmentRun",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": [
+                {
+                    "pattern": [
+                        {
+                            "regexp": ".",
+                            "file": 1,
+                            "location": 2,
+                            "message": 3
+                        }
+                    ],
+                    "background": {
+                        "activeOnStart": true,
+                        "beginsPattern": "^> Task :app:webApp:wasmJsBrowserDevelopmentRun",
+                        "endsPattern": "webpack .* compiled"
+                    }
+                }
+            ]
+        }
+    ]
+}
