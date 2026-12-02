@@ -58,12 +58,12 @@ Fachlicher Kern:
      - einen **aussagekräftigen, kurzen Titel**,
      - eine **kurze Beschreibung in 2–3 Sätzen**,
      - passende **Labels** (z. B. `enhancement`, `bug`, `documentation`).
-  2. **Pull Request erstellen & korrekt verlinken (Pflicht)**: Für jedes neue Feature **IMMER** nach dem ersten Push des Branches einen **Draft PR** gegen `main` erstellen. Der PR muss enthalten:
+  2. **IMMER zuerst als Draft PR erstellen & korrekt verlinken (Pflicht)**: Jeder Pull Request gegen `main` (Feature, Fix oder Chore) muss **IMMER zuerst als Draft PR** erstellt werden (`gh pr create --draft`) – **NIEMALS** direkt als fertigen PR öffnen. Der Draft PR muss enthalten:
      - einen **aussagekräftigen Titel**,
      - eine **kurze Beschreibung in 2–3 Sätzen**,
      - einen **korrekten Verweis auf das zugehörige Issue** im PR-Body (`Closes #<nr>` bei vollständiger Umsetzung bzw. `Refs #<nr>` bei Teilumsetzung), sodass GitHub Issue und PR automatisch und korrekt verknüpft werden.
   3. **Self-Review**: Nach Abschluss der Implementierung und Tests ein **eigenes Review** durchführen (Code-Qualität, DDD, Responsivität, Tests sowie Prüfung von Issue-Verweis, Titel und Beschreibung).
-  4. **Ready for Review**: Erst nach erfolgreichem Self-Review den PR von *Draft* auf **Ready for Review** freischalten, sodass der User ihn händisch prüfen und mergen kann.
+  4. **Erst am Ende auf Ready for Review stellen**: Erst ganz am Ende – nach vollständiger Implementierung, bestandenen Tests und erfolgreichem Self-Review – den Draft PR auf **Ready for Review** umstellen (`gh pr ready`), sodass der User ihn händisch prüfen und mergen kann.
 
 ---
 
